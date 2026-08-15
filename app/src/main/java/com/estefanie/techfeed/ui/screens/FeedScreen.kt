@@ -40,7 +40,7 @@ fun FeedScreen(modifier: Modifier = Modifier) {
     var selectedTab by rememberSaveable { mutableStateOf("Para ti") }
 
     // PRUEBAs
-    var applauseCount by remember { mutableStateOf(0) }
+    var applauseCount by rememberSaveable { mutableStateOf(0) }
 
     val filteredArticles = ArticleData.articles.filter { article ->
         val matchesQuery = article.title.contains(searchQuery, ignoreCase = true)
