@@ -11,7 +11,9 @@ object ArticleData {
             readTimeMinutes = 6,
             date = "10 ago",
             avatarColor = 0xFFF29C38,
-            thumbnailColor = 0xFFE5D5BA
+            thumbnailColor = 0xFFE5D5BA,
+            isAuthorFollowed = true,
+            isFeatured = false
         ),
         Article(
             author = "Laura Sys",
@@ -20,7 +22,9 @@ object ArticleData {
             readTimeMinutes = 8,
             date = "5 ago",
             avatarColor = 0xFF5C9ECA,
-            thumbnailColor = 0xFFC5D1B7
+            thumbnailColor = 0xFFC5D1B7,
+            isAuthorFollowed = false,
+            isFeatured = true
         ),
         Article(
             author = "Kevin Tech",
@@ -29,7 +33,9 @@ object ArticleData {
             readTimeMinutes = 4,
             date = "1 ago",
             avatarColor = 0xFFC084B6,
-            thumbnailColor = 0xFFDFBA92
+            thumbnailColor = 0xFFDFBA92,
+            isAuthorFollowed = true,
+            isFeatured = true
         )
     )
 }

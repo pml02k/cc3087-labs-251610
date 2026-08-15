@@ -7,5 +7,7 @@ data class Article(
     val readTimeMinutes: Int,
     val date: String,
     val avatarColor: Long,
-    val thumbnailColor: Long
+    val thumbnailColor: Long,
+    val isAuthorFollowed: Boolean,
+    val isFeatured: Boolean
 )
