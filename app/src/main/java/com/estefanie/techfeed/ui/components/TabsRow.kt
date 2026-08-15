@@ -1,5 +1,6 @@
 package com.estefanie.techfeed.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,14 +12,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val tabs = listOf("Para ti", "Siguiendo", "Destacados")
+
 @Composable
-fun TabsRow(modifier: Modifier = Modifier) {
+fun TabsRow(
+    selectedTab: String,
+    onTabSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(text = "Para ti", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Text(text = "Siguiendo", fontSize = 14.sp, color = Color.Gray)
-        Text(text = "Destacados", fontSize = 14.sp, color = Color.Gray)
+        tabs.forEach { tab ->
+            val isSelected = tab == selectedTab
+            Text(
+                text = tab,
+                fontSize = 14.sp,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                color = if (isSelected) Color.Black else Color.Gray,
+                modifier = Modifier.clickable { onTabSelected(tab) }
+            )
+        }
     }
 }
