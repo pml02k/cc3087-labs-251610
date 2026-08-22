@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.estefanie.techfeed.data.ArticleData
+import com.estefanie.techfeed.model.Article
 import com.estefanie.techfeed.ui.components.ArticleItem
 import com.estefanie.techfeed.ui.components.TabsRow
 import com.estefanie.techfeed.ui.components.TopBar
@@ -44,7 +45,7 @@ fun FeedScreen(modifier: Modifier = Modifier) {
 
     val filteredArticles = ArticleData.articles.filter { article ->
         val matchesQuery = article.title.contains(searchQuery, ignoreCase = true)
-                article.author.contains(searchQuery, ignoreCase = true)
+        article.author.contains(searchQuery, ignoreCase = true)
         val matchesShortRead = !showShortReadsOnly || article.readTimeMinutes <= 5
         val matchesTab = when (selectedTab) {
             "Siguiendo" -> article.isAuthorFollowed
@@ -53,7 +54,35 @@ fun FeedScreen(modifier: Modifier = Modifier) {
         }
         matchesQuery && matchesShortRead && matchesTab
     }
-    val resultCount = filteredArticles.size
+
+    FeedContent(
+        visibleArticles = filteredArticles,
+        searchQuery = searchQuery,
+        onSearchQueryChange = { searchQuery = it },
+        showShortReadsOnly = showShortReadsOnly,
+        onShortReadsOnlyChange = { showShortReadsOnly = it },
+        selectedTab = selectedTab,
+        onTabSelected = { selectedTab = it },
+        applauseCount = applauseCount,
+        onApplaud = { applauseCount++ },
+        modifier = modifier
+    )
+}
+
+@Composable
+fun FeedContent(
+    visibleArticles: List<Article>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    showShortReadsOnly: Boolean,
+    onShortReadsOnlyChange: (Boolean) -> Unit,
+    selectedTab: String,
+    onTabSelected: (String) -> Unit,
+    applauseCount: Int,
+    onApplaud: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val resultCount = visibleArticles.size
 
     Column(
         modifier = modifier
@@ -63,19 +92,19 @@ fun FeedScreen(modifier: Modifier = Modifier) {
         TopBar()
 
         Spacer(modifier = Modifier.height(24.dp))
-        TabsRow(selectedTab = selectedTab, onTabSelected = { selectedTab = it })
+        TabsRow(selectedTab = selectedTab, onTabSelected = onTabSelected)
 
         Spacer(modifier = Modifier.height(16.dp))
         OutlinedTextField(
             value = searchQuery,
-            onValueChange = { searchQuery = it },
+            onValueChange = onSearchQueryChange,
             label = { Text("Buscar por título o autor") },
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(checked = showShortReadsOnly, onCheckedChange = { showShortReadsOnly = it })
+            Switch(checked = showShortReadsOnly, onCheckedChange = onShortReadsOnlyChange)
             Spacer(modifier = Modifier.width(8.dp))
             Text("Solo lecturas cortas")
             Spacer(modifier = Modifier.weight(1f))
@@ -83,7 +112,7 @@ fun FeedScreen(modifier: Modifier = Modifier) {
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        TextButton(onClick = { applauseCount++ }) {
+        TextButton(onClick = onApplaud) {
             Text("Aplaudir · $applauseCount")
         }
 
@@ -96,11 +125,11 @@ fun FeedScreen(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (filteredArticles.isEmpty()) {
+        if (visibleArticles.isEmpty()) {
             Text("No se encontraron artículos")
             Text("Cambia la pestaña, la búsqueda o el filtro.", color = Color.Gray)
         } else {
-            filteredArticles.forEach { article ->
+            visibleArticles.forEach { article ->
                 ArticleItem(article = article)
                 Spacer(modifier = Modifier.height(24.dp))
                 Box(
@@ -115,8 +144,36 @@ fun FeedScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true, name = "Con resultados")
 @Composable
-fun FeedScreenPreview() {
-    FeedScreen()
+fun FeedContentWithResultsPreview() {
+    FeedContent(
+        visibleArticles = ArticleData.articles.filter {
+            it.title.contains("Kotlin", ignoreCase = true)
+        },
+        searchQuery = "Kotlin",
+        onSearchQueryChange = {},
+        showShortReadsOnly = false,
+        onShortReadsOnlyChange = {},
+        selectedTab = "Para ti",
+        onTabSelected = {},
+        applauseCount = 3,
+        onApplaud = {}
+    )
+}
+
+@Preview(showBackground = true, name = "Sin resultados")
+@Composable
+fun FeedContentEmptyPreview() {
+    FeedContent(
+        visibleArticles = emptyList(),
+        searchQuery = "sin coincidencia",
+        onSearchQueryChange = {},
+        showShortReadsOnly = false,
+        onShortReadsOnlyChange = {},
+        selectedTab = "Para ti",
+        onTabSelected = {},
+        applauseCount = 0,
+        onApplaud = {}
+    )
 }
